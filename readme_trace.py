@@ -89,7 +89,8 @@ def audit(root, tracked=False):
         path = Path() if dest.startswith("/") else source.parent
         if not dest:
             path = source
-        for part in dest.split("/"):
+        parts = dest.split("/")
+        for index, part in enumerate(parts):
             if part in ("", "."):
                 continue
             if part == "..":
@@ -110,6 +111,8 @@ def audit(root, tracked=False):
             path /= part
             if (root / path).is_symlink():
                 return "symlink", ""
+            if index < len(parts) - 1 and not (root / path).is_dir():
+                return "not a directory", ""
         target = root / path
         if not target.is_file() and not target.is_dir():
             return "missing path", ""

@@ -25,6 +25,15 @@ class TraceTests(unittest.TestCase):
         self.write("README.md", content)
         return audit(self.root)[2]
 
+    def test_file_cannot_be_traversed_as_a_directory(self):
+        self.write("photo.png")
+        self.write("docs/index.txt")
+        paths = ["photo.png/", "photo.png/..", "photo.png/.", "photo.png/child",
+                 "photo.png", "docs/", "docs/../photo.png"]
+        findings = self.findings("\n".join(f"[link]({path})" for path in paths))
+        self.assertEqual([(f.line, f.reason) for f in findings],
+                         [(line, "not a directory") for line in range(1, 5)])
+
     def test_case_sensitive_even_on_mac(self):
         self.write("docs/Photo.png")
         f, = self.findings("![cat](docs/photo.png)")
